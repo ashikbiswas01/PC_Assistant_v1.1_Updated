@@ -1,0 +1,56 @@
+================================================
+  PC Assistant v1.1 — কীভাবে চালাবে (Windows)
+  Publisher: Ashik Biswas
+================================================
+
+ZIP Password: নেই
+Run Password: ashik01  (Enter চাপলে skip করা যায় trusted PC তে)
+
+গুরুত্বপূর্ণ
+------------
+ZIP extract করার পর শুধু ১টা ফোল্ডার থাকবে যেখানে একসাথে আছে:
+  main.py + setup.bat + run.bat + START_ASSISTANT.vbs + Ashiks_Project.exe
+Nested folder (folder এর ভিতরে আরেক folder) থাকলে ভিতরের
+যেখানে main.py আছে সেখান থেকে চালাও।
+
+১) প্রথমবার — যেকোনো একটা চালাও (সবচেয়ে নিরাপদ উপরে):
+
+   ★ START_ASSISTANT.vbs     ← সুপারিশ (Notepad সমস্যা হয় না)
+   ★ Ashiks_Project.cmd      ← একই কাজ, কালো CMD window
+   ★ setup.bat               ← সরাসরি setup
+   · Ashiks_Project.exe      ← exe; যদি Notepad খোলে তাহলে উপরের ৩টা ব্যবহার করো
+
+   - Python না থাকলে auto install করবে (internet লাগবে)
+   - venv + packages + config wizard
+   - Password: ashik01 (বা Enter = skip)
+
+২) পরেরবার:
+   - START_ASSISTANT.vbs  অথবা  run.bat  অথবা  Ashiks_Project.cmd
+
+৩) যদি Ashiks_Project.exe চালালে Notepad এ main.py খোলে:
+   - exe বন্ধ করো
+   - START_ASSISTANT.vbs অথবা Ashiks_Project.cmd ডাবল-ক্লিক করো
+   - এটাই ঠিক পথ — python দিয়ে assistant চালায়, Notepad নয়
+
+৪) Dashboard:
+   - Ctrl+A
+   - Voice: "open dashboard"
+   - RED button → CMD HIDE / SHOW
+
+৫) Phone Remote:
+   - Assistant start হলে Phone remote ONLINE দেখাবে
+   - data\remote_qr.png — phone দিয়ে QR scan
+   - একই Wi-Fi তে থাকতে হবে
+
+৬) Auto Startup: একবার সফল run হলে Windows Startup এ যোগ হয়
+
+৭) বন্ধ: Ctrl+C অথবা Task Manager → python.exe
+
+সমস্যা হলে:
+  - Internet ON রেখে setup.bat আবার চালাও
+  - Python install এর পরও না চললে PC restart → setup.bat
+  - logs\ ফোল্ডার চেক করো
+  - .py ফাইল Notepad এ খুললে: Right-click main.py → Open with → Python
+
+Publisher: Ashik Biswas | v1.1
+================================================

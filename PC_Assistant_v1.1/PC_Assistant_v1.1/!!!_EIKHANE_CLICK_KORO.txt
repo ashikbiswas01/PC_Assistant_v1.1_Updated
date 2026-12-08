@@ -1,0 +1,34 @@
+================================================
+  Notepad problem?  এখানে পড়ুন
+================================================
+
+তোমার স্ক্রিনশটে main.py Notepad এ খুলছে।
+এর মানে Python চলছে না — ফাইল শুধু এডিটর এ open হচ্ছে।
+
+সমাধান (১ মিনিট):
+
+১) এই ফোল্ডারে থাকো যেখানে এই টেক্সট ফাইল আছে
+   (main.py, setup.bat একই জায়গায় থাকতে হবে)
+
+২) Ashiks_Project.exe তে ক্লিক করো না আগে —
+   আগে যাচাই করো:
+   Right-click Ashiks_Project.exe → Properties → Size
+   Size প্রায় 1.6 MB / 1,700 KB হতে হবে
+   যদি 15 KB বা ছোট হয় → ভুল ফাইল, ZIP আবার extract করো
+
+৩) সবচেয়ে নিরাপদ উপায়:
+   ★★★  START_ASSISTANT.vbs  তে DOUBLE-CLICK  ★★★
+
+   অথবা
+   ★★★  setup.bat  তে DOUBLE-CLICK  ★★★
+
+৪) কালো CMD window আসবে, password চাইলে:
+   ashik01   (অথবা Enter)
+
+৫) Internet ON রাখো (প্রথমবার)
+
+কখনো main.py তে double-click করো না।
+main.py = কোড ফাইল, এটা Notepad এ খুলবেই।
+
+Publisher: Ashik Biswas | v1.1 FIXED
+================================================

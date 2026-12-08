@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#050403">
+<title>PC Assistant · Neural Dashboard · Connected</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --hue:27;--accent:hsl(var(--hue),100%,58%);--accent2:hsl(var(--hue),100%,70%);
+  --soft:hsla(var(--hue),100%,58%,.13);--line:hsla(var(--hue),100%,65%,.18);
+  --glow:hsla(var(--hue),100%,55%,.34);--bg:#050403;--panel:rgba(17,12,8,.68);
+  --text:#f7eee4;--muted:#988d83;--green:#68ff9a;
+  --ease:cubic-bezier(.2,.8,.2,1)
+}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:Rajdhani,sans-serif;letter-spacing:.06em}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.42;
+ background-image:linear-gradient(rgba(41, 141, 71, 0.877) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+ background-size:42px 42px;mask-image:radial-gradient(circle at 50% 50%,black,transparent 85%)}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;
+ background:radial-gradient(circle at 48% 50%,hsla(var(--hue),100%,45%,.13),transparent 35%),radial-gradient(circle at 10% 90%,hsla(var(--hue),100%,45%,.07),transparent 28%)}
+button,input{font:inherit}button{color:inherit}.app{height:100%;display:grid;grid-template-columns:296px minmax(430px,1fr) 390px;gap:12px;padding:12px;position:relative;z-index:1;min-height:0}.app>.panel{min-height:0;overflow:hidden}
+.panel{background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.012)),var(--panel);
+ border:1px solid rgba(134, 21, 21, 0.76);border-radius:18px;box-shadow:inset 0 1px rgba(255,255,255,.06),0 18px 60px rgba(0,0,0,.35),0 0 45px var(--soft);backdrop-filter:blur(18px)}
+.sidebar{padding:18px;display:flex;flex-direction:column;min-height:0}.brand{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.brandmark{width:50px;height:50px;position:relative;display:grid;place-items:center}.brandmark svg{width:50px;height:50px;filter:drop-shadow(0 0 8px var(--glow));animation:spin 13s linear infinite}.brandmark b{position:absolute;font-family:Orbitron;font-size:12px;color:var(--accent)}
+.brand h1{font:700 20px Orbitron;margin:0;letter-spacing:.12em}.brand small{display:block;color:var(--accent);font-size:9px;letter-spacing:.25em;margin-top:4px}
+.usercard{padding:13px;border-radius:14px;background:rgba(255,255,255,.025);display:flex;gap:11px;align-items:center;margin-bottom:15px;box-shadow:inset 0 0 24px var(--soft)}
+.avatar{width:43px;height:43px;border-radius:50%;display:grid;place-items:center;font:700 17px Orbitron;border:1px solid var(--line);background:radial-gradient(circle,var(--soft),transparent 70%);box-shadow:0 0 18px var(--glow)}
+.usercard strong{font-size:15px}.usercard span{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.sectiontitle{display:flex;justify-content:space-between;color:#aaa096;font:600 10px Orbitron;letter-spacing:.17em;margin:10px 2px}
+.search{height:35px;border:1px solid rgba(255,255,255,.06);background:rgba(0,0,0,.22);border-radius:10px;padding:0 11px;color:white;outline:none;width:100%;margin-bottom:8px}.search:focus{border-color:var(--line);box-shadow:0 0 18px var(--soft)}
+.history{overflow:auto;min-height:0}.history::-webkit-scrollbar,.messages::-webkit-scrollbar{width:4px}.history::-webkit-scrollbar-thumb,.messages::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+.chatitem{padding:10px;border-radius:10px;color:#bbb0a5;font-size:13px;cursor:pointer;transition:.2s}.chatitem:hover,.chatitem.active{background:var(--soft);color:var(--accent2);transform:translateX(3px)}
+.settings{margin-top:12px;overflow:auto}.setting{border-top:1px solid rgba(255,255,255,.05)}.setting>button{width:100%;background:none;border:0;padding:11px 2px;text-align:left;display:flex;justify-content:space-between;cursor:pointer;color:#cfc4ba;font:600 10px Orbitron;letter-spacing:.12em}.setting>button span{transition:.25s}.setting.open>button span{transform:rotate(90deg)}
+.content{display:flex;flex-direction:column;min-width:0}.controls{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;height:72px}
+.status{font:600 10px Orbitron;color:#d9cec3;letter-spacing:.12em}.live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);margin-right:7px;animation:blink 1.5s infinite}
+.clock{text-align:center}.clock b{display:block;font:600 26px Orbitron;letter-spacing:.08em}.clock small{font-size:10px;color:var(--muted)}.voice{text-align:right}.voice b{color:var(--accent);font:600 10px Orbitron}
+.corewrap{flex:1;min-height:0;display:grid;place-items:center;position:relative}.core{width:min(82vh,820px);height:min(82vh,820px);max-width:95%;max-height:95%;position:relative;display:grid;place-items:center}
+canvas{position:absolute;inset:0;width:100%;height:100%}.coreglow{width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,#fff 0 2%,var(--accent2) 8%,var(--accent) 22%,transparent 68%);filter:blur(.4px);box-shadow:0 0 25px var(--accent),0 0 80px var(--glow);animation:pulse 2.3s ease-in-out infinite}
+.coreglow:after{content:"";position:absolute;inset:-20px;border:1px solid var(--line);border-radius:50%;animation:pulseRing 2.3s infinite}
+.corelabel{position:absolute;top:50%;transform:translateY(70px);font:600 9px Orbitron;color:var(--accent);letter-spacing:.28em;opacity:.8}
+.active .coreglow{animation:pulseFast .8s infinite}.label{position:absolute;font:600 9px Orbitron;color:var(--muted);letter-spacing:.2em}.listen{top:21%;left:13%}.speak{bottom:21%;right:13%}.active .listen,.speaking .speak{color:var(--accent);text-shadow:0 0 12px var(--glow)}
+.bottom{height:110px;padding:8px 20px 15px;display:flex;align-items:center;gap:22px}.eq{height:38px;display:flex;gap:3px;align-items:center;flex:1}.eq i{display:block;width:4px;height:18%;background:var(--accent);box-shadow:0 0 7px var(--glow);transform-origin:bottom center;transition:height .08s linear,opacity .08s linear}.eq i:nth-child(2n){animation-delay:.13s}.eq i:nth-child(3n){animation-delay:.27s}
+.mic{width:72px;height:72px;flex:none;border-radius:50%;border:1px solid var(--line);background:radial-gradient(circle,var(--soft),rgba(0,0,0,.45));cursor:pointer;position:relative;box-shadow:0 0 25px var(--soft),inset 0 0 25px var(--soft);transition:.25s}.mic:hover{transform:scale(1.06);box-shadow:0 0 40px var(--glow)}.mic:before{content:"";position:absolute;inset:-8px;border:1px solid transparent;border-top-color:var(--accent);border-radius:50%;animation:spin 5s linear infinite}.mic svg{width:25px;fill:var(--accent)}
+.stats{display:flex;gap:8px;padding:0 12px 12px}.stat{flex:1;padding:9px 11px;border-radius:11px;background:rgba(255,255,255,.022);min-width:0}.stat label{display:block;font:600 8px Orbitron;color:var(--muted)}.stat strong{font:600 15px Orbitron;color:var(--accent);display:block;margin-top:4px}
+.chat{min-width:0;min-height:0;height:100%;display:flex;flex-direction:column;padding:15px;overflow:hidden}.chathead{display:flex;justify-content:space-between;align-items:center;padding:3px 3px 13px}.chathead h2{font:600 12px Orbitron;letter-spacing:.14em;margin:0}.chathead h2 span{color:var(--accent)}.clear{border:0;background:rgba(255,255,255,.04);border-radius:8px;padding:6px 9px;color:#9b9086;cursor:pointer;font-size:10px}.messages{flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;padding:8px 3px;scroll-behavior:smooth}
+.msg{display:flex;margin:9px 0}.msg.user{justify-content:flex-end}.bubble{max-width:88%;padding:10px 12px;border-radius:13px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.045);box-shadow:inset 0 0 20px rgba(255,255,255,.015);font-size:14px;line-height:1.35}.user .bubble{background:var(--soft);border-color:var(--line);color:#fff}.meta{font-size:8px;color:var(--muted);margin-bottom:4px;font-family:Orbitron}.typing{display:flex;gap:4px}.typing i{width:5px;height:5px;border-radius:50%;background:var(--accent);animation:dot .8s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+.attach-preview{display:none;padding:8px;border-radius:10px;background:rgba(255,255,255,.035);font-size:11px;margin:5px 0;color:#bbb}.attach-preview img{max-width:100px;max-height:70px;display:block;border-radius:7px;margin-bottom:5px}
+.composer{display:flex;gap:7px;align-items:center;margin-top:10px;padding:7px;border-radius:13px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.06)}.iconbtn,.send{width:34px;height:34px;border:0;border-radius:9px;background:rgba(255,255,255,.045);cursor:pointer;display:grid;place-items:center}.iconbtn:hover{background:var(--soft);color:var(--accent)}.composer input{flex:1;min-width:0;border:0;background:none;outline:0;color:#eee;font-size:14px}.send{background:var(--accent);color:#100b06;box-shadow:0 0 20px var(--glow)}.send:hover{filter:brightness(1.15);transform:translateY(-1px)}
+.dock{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:auto;padding-top:12px}.dock button{border:0;background:rgba(255,255,255,.025);border-radius:9px;padding:8px 0;cursor:pointer;color:#867b72;font-size:15px}.dock button:hover{background:var(--soft);color:var(--accent);box-shadow:0 0 15px var(--soft)}
+.settingbody{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s var(--ease);overflow:hidden}.setting.open .settingbody{grid-template-rows:1fr}.settinginner{min-height:0;overflow:hidden;padding:0 1px}.setting.open .settinginner{padding-bottom:10px}.setting label{font-size:10px;color:#968b82;display:block;margin:6px 0}.setting input[type=text]{width:100%;height:30px;background:#090807;border:1px solid rgba(255,255,255,.06);border-radius:7px;color:#eee;padding:0 8px;outline:none}.save,.reset{margin-top:6px;border:0;border-radius:7px;padding:6px 9px;background:var(--soft);color:var(--accent);cursor:pointer;font-size:10px}.range{width:100%;accent-color:var(--accent)}.swatches{display:flex;gap:5px;flex-wrap:wrap}.swatch{width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,255,255,.18);cursor:pointer}.toggle{display:flex!important;justify-content:space-between;align-items:center}.toggle input{accent-color:var(--accent)}.info{font-size:10px;color:#7f756d;line-height:1.5}.colorpick{width:100%;height:28px;border:0;background:none}
+.toast{position:fixed;z-index:30;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:rgba(10,8,6,.9);border:1px solid var(--line);box-shadow:0 0 30px var(--soft);padding:10px 16px;border-radius:10px;color:var(--accent2);font:600 10px Orbitron;transition:.3s}.toast.show{opacity:1;transform:translate(-50%,0)}
+.cursor,.cursorRing{position:fixed;z-index:100;pointer-events:none;mix-blend-mode:screen}.cursor{width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 10px #fff;transform:translate(-50%,-50%)}.cursorRing{width:27px;height:27px;border:1px solid rgba(255,255,255,.7);border-radius:50%;transform:translate(-50%,-50%);transition:width .2s,height .2s,border-color .2s}.cursorRing.hover{width:42px;height:42px;border-color:var(--accent)}.cursorRing.click{width:15px;height:15px}
+.boot{position:fixed;inset:0;z-index:200;background:#050403;display:grid;place-items:center;transition:opacity .9s,visibility .9s}.boot.hide{opacity:0;visibility:hidden}.bootbox{width:min(520px,85vw);text-align:center}.bootlogo{width:125px;height:125px;margin:auto;animation:spin 7s linear infinite;filter:drop-shadow(0 0 18px var(--glow))}.boot h2{font:700 20px Orbitron;letter-spacing:.2em;color:var(--accent);margin:18px 0 4px}.boot p{font-size:10px;color:#766c64;letter-spacing:.2em}.progress{height:2px;background:#19130e;margin:24px 0 12px;overflow:hidden}.progress i{display:block;width:0;height:100%;background:var(--accent);box-shadow:0 0 15px var(--accent);transition:width .1s}.bootlog{height:80px;text-align:left;font:9px monospace;color:#7e7369;line-height:1.7;overflow:hidden}.bootlog b{color:var(--accent)}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{transform:scale(1.12);filter:brightness(1.2)}}@keyframes pulseFast{50%{transform:scale(1.22)}}@keyframes pulseRing{50%{transform:scale(1.35);opacity:.25}}@keyframes blink{50%{opacity:.35}}@keyframes eq{to{height:90%}}@keyframes dot{50%{transform:translateY(-4px);opacity:.4}}
+@media(max-width:980px){body{overflow:auto}.app{height:auto;min-height:100%;grid-template-columns:1fr;padding:8px}.sidebar{display:none}.content{min-height:720px}.chat{min-height:520px}.core{width:min(88vw,700px);height:min(88vw,700px)}}
+@media(max-width:560px){.controls{height:62px;padding:10px}.clock b{font-size:18px}.status,.voice small{display:none}.bottom{gap:8px;padding-inline:8px}.mic{width:62px;height:62px}.stats{display:grid;grid-template-columns:1fr 1fr}.core{width:94vw;height:94vw}.label{font-size:7px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+.cmd-toggle-btn{margin-left:14px;border:0;border-radius:999px;padding:8px 14px;cursor:pointer;font:700 10px Orbitron,sans-serif;letter-spacing:.08em;color:#fff;background:linear-gradient(135deg,#e11d48,#be123c);box-shadow:0 0 18px rgba(225,29,72,.45);transition:.2s}
+.cmd-toggle-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.cmd-toggle-btn.is-hidden{background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:0 0 18px rgba(22,163,74,.4)}
+
+
+.voice-preset-list{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;max-height:220px;overflow:auto}
+.voice-preset-btn{border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);border-radius:8px;padding:8px 6px;color:#cfc4ba;cursor:pointer;font:600 9px Orbitron;letter-spacing:.06em;text-align:left}
+.voice-preset-btn:hover{border-color:var(--accent);color:var(--accent)}
+.voice-preset-btn.active{background:linear-gradient(135deg,rgba(255,116,26,.25),rgba(255,116,26,.08));border-color:var(--accent);color:var(--accent);box-shadow:0 0 12px rgba(255,116,26,.25)}
+
+</style>
+</head>
+<body>
+<div class="cursor"></div><div class="cursorRing"></div>
+
+<div class="boot" id="boot">
+  <div class="bootbox">
+    <svg class="bootlogo" viewBox="0 0 120 120" fill="none">
+      <circle cx="60" cy="60" r="45" stroke="currentColor" opacity=".25"/>
+      <circle cx="60" cy="60" r="38" stroke="currentColor" stroke-dasharray="4 7"/>
+      <circle cx="60" cy="60" r="29" stroke="currentColor" stroke-width="2"/>
+      <path d="M60 31v58M31 60h58" stroke="currentColor" opacity=".5"/>
+      <circle cx="60" cy="60" r="7" fill="currentColor"/>
+    </svg>
+    <h2>PC Assistant</h2><p>NEURAL INTERFACE INITIALIZATION</p>
+    <div class="progress"><i id="bootProgress"></i></div>
+    <div class="bootlog" id="bootLog"></div>
+  </div>
+</div>
+
+<div class="app">
+<aside class="sidebar panel">
+  <div class="brand">
+    <div class="brandmark"><svg viewBox="0 0 50 50" fill="none"><circle cx="25" cy="25" r="21" stroke="var(--accent)" stroke-dasharray="2 5"/><circle cx="25" cy="25" r="16" stroke="var(--accent)" opacity=".5"/><path d="M25 4v42M4 25h42" stroke="var(--accent)" opacity=".25"/></svg><b>J</b></div>
+    <div><h1 id="brandName">PC Assistant</h1><small>NEURAL INTERFACE</small></div>
+  </div>
+  <div class="usercard"><div class="avatar">A</div><div><strong>Hello, Ashik</strong><span>Welcome back, commander</span></div></div>
+  <div class="sectiontitle">CONVERSATION HISTORY <span id="historyCount">06</span></div>
+  <input class="search" id="historySearch" placeholder="Search conversations…">
+  <div class="history" id="history">
+    <div class="chatitem active">◈ System Overview</div><div class="chatitem">⌁ Open VS Code</div><div class="chatitem">⌁ Weather update</div><div class="chatitem">⌁ Play my music</div><div class="chatitem">⌁ CPU diagnostics</div><div class="chatitem">⌁ Web search</div>
+  </div>
+  <div class="settings" id="settings">
+    <div class="sectiontitle">CONTROL CENTER</div>
+    <div class="setting" style="margin-bottom:10px">
+      <div class="settingbody" style="display:block">
+        <div class="settinginner">
+          <label style="letter-spacing:.12em">LIVE CONVERSATION</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+            <button class="save" id="liveToggle" type="button">START LIVE</button>
+            <button class="save" id="liveMute" type="button">MUTE</button>
+            <button class="save" id="liveStop" type="button">STOP</button>
+          </div>
+          <div style="margin-top:8px;font:600 11px Orbitron;letter-spacing:.14em;color:var(--accent)" id="liveState">STATE · IDLE</div>
+          <div style="margin-top:4px;color:#888;font-size:12px">Phone-call style continuous chat. Mic only while Live is ON.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="setting" style="margin-bottom:10px">
+      <div class="settingbody" style="display:block">
+        <div class="settinginner">
+          <label style="letter-spacing:.12em">PHONE REMOTE · QR</label>
+          <div style="margin-top:10px;text-align:center">
+            <img id="remoteQrImg" src="/api/remote/qr.png" alt="Phone Remote QR"
+                 style="width:160px;height:160px;border-radius:12px;background:#fff;padding:8px;object-fit:contain"
+                 onerror="this.style.display='none';document.getElementById('remoteQrHint').textContent='QR not ready — start assistant & same Wi‑Fi'"/>
+          </div>
+          <div id="remoteQrHint" style="margin-top:8px;color:#888;font-size:12px;line-height:1.4;text-align:center">
+            Phone দিয়ে QR scan করো (same Wi‑Fi)। অন্য PC তে run করলে IP/QR আপডেট হয়।
+          </div>
+          <div id="remoteUrlLine" style="margin-top:6px;font-size:11px;color:var(--accent);word-break:break-all;text-align:center"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;justify-content:center">
+            <button class="save" id="remoteQrRefresh" type="button">REFRESH QR</button>
+            <button class="save" id="remoteQrCopy" type="button">COPY URL</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="setting"><button>AI ASSISTANT NAME <span>›</span></button><div class="settingbody"><div class="settinginner"><label>Display name</label><input type="text" id="nameInput" value="PC Assistant"><button class="save" id="saveName">SAVE</button></div></div></div>
+    <div class="setting"><button>APPEARANCE <span>›</span></button><div class="settingbody"><div class="settinginner"><label>Hue: <b id="hueValue">27°</b></label><input class="range" id="hue" type="range" min="0" max="360" value="27"><div class="swatches" id="swatches"></div><input class="colorpick" id="colorPick" type="color" value="#ff741a"><button class="reset" id="resetTheme">RESET</button></div></div></div>
+    <div class="setting"><button>VOICE & AUDIO <span>›</span></button><div class="settingbody"><div class="settinginner"><label class="toggle">Voice output <input id="voiceOut" type="checkbox" checked></label><label>Volume <input class="range" id="volume" type="range" min="0" max="1" step=".05" value=".75"></label><label class="toggle">Auto-send voice <input id="autoSend" type="checkbox" checked></label><label style="margin-top:12px;letter-spacing:.12em">ASSISTANT VOICE</label><div id="voicePresetList" class="voice-preset-list"></div><div style="margin-top:6px;color:#888;font-size:11px">Select a voice. Click to apply (preview plays).</div></div></div></div>
+    <div class="setting"><button>AI MODEL <span>›</span></button><div class="settingbody"><div class="settinginner info"><b style="color:var(--accent)">LOCAL NEURAL CORE</b><br>Model: PC Assistant / Ollama-ready<br>Endpoint: localhost:11434<br>Status: Simulation mode</div></div></div>
+    <div class="setting"><button>SYSTEM <span>›</span></button><div class="settingbody"><div class="settinginner"><label class="toggle">Stats bar <input id="statsToggle" type="checkbox" checked></label><label class="toggle">Reduced motion <input id="motionToggle" type="checkbox"></label></div></div></div>
+    <div class="setting"><button>SECURITY <span>›</span></button><div class="settingbody"><div class="settinginner info">VOICE AUTHENTICATION<br>Local browser permissions only.<br>Neural lock: READY</div></div></div>
+    <div class="setting"><button>ABOUT <span>›</span></button><div class="settingbody"><div class="settinginner info">PC Assistant Neural Dashboard<br>Single-file vanilla HTML interface.<br>Build 2026.08 · Offline UI core</div></div></div>
+  </div>
+  <div class="dock">
+    <button data-action="Home" aria-label="Home">⌂</button><button data-action="Files" aria-label="Files">▤</button><button data-action="Terminal" aria-label="Terminal">›_</button><button data-action="Web" aria-label="Web">◎</button><button data-action="Games" aria-label="Games">◇</button><button data-action="Music" aria-label="Music">♫</button>
+  </div>
+</aside>
+
+<main class="content panel">
+  <div class="controls">
+    <div class="status"><span class="live"></span>SYSTEM ONLINE</div>
+    <div class="clock"><b id="clock">00:00:00</b><small id="date">—</small></div>
+    <div class="voice"><small>VOICE STATUS</small><br><b id="voiceStatus">STANDBY</b></div>
+    <button type="button" id="cmdToggleBtn" class="cmd-toggle-btn" title="CMD Hide / Unhide">CMD HIDE</button>
+  </div>
+  <div class="corewrap">
+    <div class="core" id="core">
+      <canvas id="visualizer"></canvas><div class="coreglow"></div><div class="corelabel">NEURAL CORE</div>
+      <div class="label listen" id="listenLabel">LISTENING…</div><div class="label speak" id="speakLabel">SPEAKING…</div>
+    </div>
+  </div>
+  <div class="bottom"><div class="eq" id="eqL"></div><button class="mic" id="mic" aria-label="Start voice recognition"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21H8v2h8v-2h-3v-3.08A7 7 0 0 0 19 11h-2Z"/></svg></button><div class="eq" id="eqR"></div></div>
+  <div class="stats" id="stats"><div class="stat"><label>CPU</label><strong id="cpu">24%</strong></div><div class="stat"><label>RAM</label><strong id="ram">61%</strong></div><div class="stat"><label>GPU</label><strong id="gpu">38%</strong></div><div class="stat"><label>DISK</label><strong id="disk">12%</strong></div></div>
+</main>
+
+<aside class="chat panel">
+  <div class="chathead"><h2><span id="chatBrand">PC Assistant</span> // LIVE CHAT</h2><button class="clear" id="clear">CLEAR</button></div>
+  <div class="messages" id="messages"></div>
+  <div class="attach-preview" id="attachPreview"></div>
+  <div class="composer">
+    <button class="iconbtn" id="attach" aria-label="Attach file">＋</button><input id="file" type="file" accept="image/*,.pdf,.txt" hidden>
+    <input id="input" autocomplete="off" placeholder="Command…">
+    <button class="iconbtn" id="chatMic" aria-label="Voice input">⌁</button><button class="send" id="send" aria-label="Send">➤</button>
+  </div>
+</aside>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(()=>{"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const root=document.documentElement, toastEl=$("#toast");
+let hue=+localStorage.getItem("pcAssistantHue")||localStorage.getItem("jarvisHue")||27, name=localStorage.getItem("pcAssistantName")||localStorage.getItem("jarvisName")||"PC Assistant";
+let listening=false, speaking=false, audioCtx=null, analyser=null, micStream=null, recognition=null, attached=null;
+const bootLines=["CORE KERNEL ............ OK","NEURAL LINK ............ OK","VOICE MODULE ........... READY","SECURITY MATRIX ........ READY","VISUALIZER ENGINE ...... ONLINE","MEMORY BUS ............. CONNECTED","SYSTEMS NOMINAL — WELCOME, ASHIK"];
+function toast(t){toastEl.textContent=t;toastEl.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>toastEl.classList.remove("show"),2200)}
+function setHue(h){hue=+h;root.style.setProperty("--hue",hue);$("#hue").value=hue;$("#hueValue").textContent=hue+"°";localStorage.setItem("jarvisHue",hue)}
+setHue(hue);$("#nameInput").value=name;$("#brandName").textContent=name;
+const swatchHues=[27,0,45,82,145,190,225,285];
+swatchHues.forEach(h=>{const b=document.createElement("button");b.className="swatch";b.style.background=`hsl(${h} 100% 58%)`;b.title=h+"°";b.onclick=()=>setHue(h);$("#swatches").append(b)});
+$("#hue").oninput=e=>setHue(e.target.value);
+$("#colorPick").oninput=e=>{const c=e.target.value;let [r,g,b]=[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)];let mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn,h=0;if(d){if(mx===r)h=60*((g-b)/d%6);else if(mx===g)h=60*((b-r)/d+2);else h=60*((r-g)/d+4)}setHue(Math.round((h+360)%360))};
+$("#resetTheme").onclick=()=>setHue(27);
+$("#saveName").onclick=()=>{name=$("#nameInput").value.trim()||"PC Assistant";localStorage.setItem("jarvisName",name);$("#brandName").textContent=name;toast("Assistant name saved")};
+$$(".setting>button").forEach(b=>b.onclick=()=>b.parentElement.classList.toggle("open"));
+$("#statsToggle").onchange=e=>$("#stats").style.display=e.target.checked?"flex":"none";
+$("#motionToggle").onchange=e=>document.body.classList.toggle("reduce",e.target.checked);
+$("#historySearch").oninput=e=>{let q=e.target.value.toLowerCase();$$(".chatitem").forEach(x=>x.style.display=x.textContent.toLowerCase().includes(q)?"block":"none")};
+$$(".chatitem").forEach(x=>x.onclick=()=>{$$(".chatitem").forEach(y=>y.classList.remove("active"));x.classList.add("active");toast("Conversation loaded")});
+$$(".dock button").forEach(b=>b.onclick=()=>toast(b.dataset.action+" module selected"));
+
+function updateClock(){let d=new Date();$("#clock").textContent=d.toLocaleTimeString("en-GB");$("#date").textContent=d.toLocaleDateString("en-GB",{weekday:"long",day:"2-digit",month:"short",year:"numeric"}).toUpperCase()}
+setInterval(updateClock,1000);updateClock();
+function statLoop(){["cpu","ram","gpu","disk"].forEach((id,i)=>{let base=[24,61,38,12][i],v=Math.max(4,Math.min(97,base+(Math.random()*14-7)));$("#"+id).textContent=Math.round(v)+"%"})}setInterval(statLoop,1600);
+function makeEq(id){let e=$(id);for(let i=0;i<18;i++){let x=document.createElement("i");x.style.animationDelay=(Math.random()*.8)+"s";e.append(x)}}makeEq("#eqL");makeEq("#eqR");
+
+const canvas=$("#visualizer"),ctx=canvas.getContext("2d");let W,H,DPR;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=canvas.clientWidth;H=canvas.clientHeight;canvas.width=W*DPR;canvas.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}addEventListener("resize",resize);resize();
+function level(){
+  let base=0;
+  if(analyser){
+    let a=new Uint8Array(analyser.fftSize);
+    analyser.getByteTimeDomainData(a);
+    let s=0;for(let x of a)s+=Math.abs(x-128);
+    base=Math.min(1,s/a.length/28);
+  }
+  // React strongly while listening / speaking even without mic data
+  const t=performance.now();
+  if(listening){
+    base=Math.max(base,.35+.25*Math.sin(t/90)+.12*Math.sin(t/37));
+  }
+  if(speaking){
+    base=Math.max(base,.45+.35*Math.sin(t/70)+.18*Math.sin(t/23)+.1*Math.sin(t/11));
+  }
+  if(!analyser && !listening && !speaking){
+    base=.12+.08*Math.sin(t/320);
+  }
+  return Math.min(1,base);
+}
+function updateEqBars(L){
+  const bars=[...document.querySelectorAll("#eqL i, #eqR i")];
+  bars.forEach((el,i)=>{
+    const wave=.35+.65*Math.abs(Math.sin(performance.now()/140+i*.45));
+    const h=Math.max(8, Math.min(100, (L*100*wave)*(listening||speaking?1.15:0.75)+ (listening||speaking?10:4)));
+    el.style.height=h+"%";
+    el.style.opacity=String(.35+L*.65);
+  });
+}
+function draw(t){ctx.clearRect(0,0,W,H);let cx=W/2,cy=H/2,R=Math.min(W,H)*.43,L=level();updateEqBars(L);
+ ctx.save();ctx.translate(cx,cy);
+ const rings=[{r:R*.95,w:1,d:5,a:.2,s:.00012},{r:R*.78,w:1,d:3,a:.3,s:-.0002},{r:R*.59,w:1.5,d:7,a:.4,s:.00028}];
+ rings.forEach((q,j)=>{ctx.rotate(t*q.s);ctx.setLineDash([q.d,9]);ctx.strokeStyle=`hsla(${hue},100%,65%,${q.a})`;ctx.lineWidth=q.w;ctx.beginPath();ctx.arc(0,0,q.r,0,Math.PI*2);ctx.stroke();ctx.setLineDash([])});
+ for(let k=0;k<18;k++){let a=t*.00008+k*Math.PI*2/18,rr=R*.72;ctx.strokeStyle=`hsla(${hue},100%,65%,.09)`;ctx.beginPath();ctx.moveTo(Math.cos(a)*R*.12,Math.sin(a)*R*.12);ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);ctx.stroke()}
+ for(let i=0;i<64;i++){let a=i*Math.PI*2/64+t*.00012;let bar=R*(.07+L*.28+.05*Math.sin(t*.004+i*.7)+(listening||speaking?L*.12:0));let r1=R*.63,r2=r1+bar;ctx.strokeStyle=`hsla(${hue},100%,68%,${.25+L*.5})`;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(Math.cos(a)*r1,Math.sin(a)*r1);ctx.lineTo(Math.cos(a)*r2,Math.sin(a)*r2);ctx.stroke()}
+ ctx.restore();requestAnimationFrame(draw)}requestAnimationFrame(draw);
+
+function setVoiceState(s){$("#voiceStatus").textContent=s;$(".core").classList.toggle("active",s==="ACTIVE");$(".core").classList.toggle("speaking",s==="SPEAKING");}
+async function startMic(){try{if(!navigator.mediaDevices?.getUserMedia)throw Error("Microphone API unavailable");micStream=await navigator.mediaDevices.getUserMedia({audio:true});audioCtx=new (window.AudioContext||window.webkitAudioContext)();analyser=audioCtx.createAnalyser();analyser.fftSize=512;audioCtx.createMediaStreamSource(micStream).connect(analyser);toast("Microphone connected");}catch(e){toast("Mic permission unavailable — synthetic visualizer active")}}
+function stopMic(){micStream?.getTracks().forEach(t=>t.stop());micStream=null;analyser=null;audioCtx?.close();audioCtx=null}
+function makeRecognition(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast("Web Speech API is not supported in this browser");return null}let r=new SR();r.lang="bn-BD";r.interimResults=false;r.continuous=false;r.onstart=()=>{listening=true;setVoiceState("ACTIVE");$("#mic").style.transform="scale(1.08)";toast("Listening…")};r.onresult=e=>{let text=e.results[0][0].transcript;$("#input").value=text;if($("#autoSend").checked)send()};r.onerror=()=>{listening=false;setVoiceState("STANDBY");toast("Voice recognition stopped")};r.onend=()=>{listening=false;setVoiceState("STANDBY");$("#mic").style.transform=""};return r}
+function beginVoice(){if(!recognition)recognition=makeRecognition();if(!recognition)return;try{recognition.start()}catch{}}
+$("#mic").onclick=async()=>{if(!micStream)await startMic();beginVoice()};$("#chatMic").onclick=beginVoice;
+$("#voiceOut").onchange=()=>toast($("#voiceOut").checked?"Voice output enabled":"Voice output disabled");
+function speak(text){if(!$("#voiceOut").checked||!window.speechSynthesis)return;window.speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.volume=+$("#volume").value;u.rate=.94;u.pitch=.85;u.onstart=()=>{speaking=true;setVoiceState("SPEAKING")};u.onend=()=>{speaking=false;setVoiceState("STANDBY")};speechSynthesis.speak(u)}
+function scrollChatToBottom(force=true){
+  const box=$("#messages");
+  if(!box) return;
+  const nearBottom=(box.scrollHeight-box.scrollTop-box.clientHeight)<120;
+  if(force || nearBottom){
+    requestAnimationFrame(()=>{
+      box.scrollTop=box.scrollHeight+200;
+      setTimeout(()=>{box.scrollTop=box.scrollHeight+200},30);
+    });
+  }
+}
+function addMsg(text,user=false){
+  let m=document.createElement("div");
+  m.className="msg"+(user?" user":"");
+  let b=document.createElement("div");
+  b.className="bubble";
+  b.innerHTML=`<div class="meta">${user?"ASHIK":"JARVIS"} · ${new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</div>${escapeHTML(text)}`;
+  m.append(b);
+  $("#messages").append(m);
+  scrollChatToBottom(true);
+}
+function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function api(path, options={}){
+  try{
+    const res=await fetch(path,{
+      cache:"no-store",
+      headers:{"Content-Type":"application/json",...(options.headers||{})},
+      ...options
+    });
+    const data=await res.json().catch(()=>({}));
+    return {ok:res.ok,data};
+  }catch(err){
+    return {ok:false,data:{success:false,error:"Backend unavailable"}};
+  }
+}
+
+let renderedHistoryVersion="";
+function renderServerMessages(list){
+  if(!Array.isArray(list)) return;
+  const version=JSON.stringify(list.map(x=>[x.timestamp,x.role,x.text]));
+  if(version===renderedHistoryVersion) return;
+  const wasEmpty=!renderedHistoryVersion;
+  const prevLen=(renderedHistoryVersion?renderedHistoryVersion.length:0);
+  renderedHistoryVersion=version;
+  const box=$("#messages");
+  const stickToBottom=wasEmpty || (box.scrollHeight-box.scrollTop-box.clientHeight)<160;
+  box.innerHTML="";
+  for(const item of list){
+    let m=document.createElement("div");
+    m.className="msg"+(item.role==="user"?" user":"");
+    let b=document.createElement("div");
+    b.className="bubble";
+    const when=item.timestamp?String(item.timestamp).slice(11,16):new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+    b.innerHTML=`<div class="meta">${item.role==="user"?"ASHIK":"JARVIS"} · ${when}</div>${escapeHTML(String(item.text||""))}`;
+    m.append(b);
+    box.append(m);
+  }
+  if(stickToBottom) scrollChatToBottom(true);
+}
+
+async function syncDashboard(){
+  const status=await api("/api/status");
+  if(status.ok && status.data){
+    const s=status.data;
+    if(!listening && !speaking){
+      $("#voiceStatus").textContent = s.authenticated ? "READY" : (s.running ? "LOCKED" : "OFFLINE");
+      setVoiceState(s.authenticated ? "STANDBY" : "STANDBY");
+    } else if(listening){
+      $("#voiceStatus").textContent = "ACTIVE";
+    } else if(speaking){
+      $("#voiceStatus").textContent = "SPEAKING";
+    }
+    document.querySelector(".status").innerHTML =
+      '<span class="live"></span>' + (s.running ? (s.authenticated ? "SYSTEM ONLINE" : "SYSTEM LOCKED") : "SYSTEM OFFLINE");
+  }
+  const messages=await api("/api/messages");
+  if(messages.ok) renderServerMessages(messages.data.messages);
+}
+
+async function send(){
+  const text=$("#input").value.trim();
+  if(!text && !attached) return;
+
+  let command=text;
+  if(attached && !command){
+    command=`Process attached file: ${attached.name}`;
+  }
+
+  $("#input").value="";
+  $("#attachPreview").style.display="none";
+  attached=null;
+
+  speaking=true;setVoiceState("SPEAKING");
+  const result=await api("/api/command",{
+    method:"POST",
+    body:JSON.stringify({command})
+  });
+
+  if(!result.ok){
+    speaking=false;setVoiceState("STANDBY");
+    toast("JARVIS backend unavailable");
+    return;
+  }
+
+  if(result.data && result.data.message){
+    toast(result.data.message);
+    // Keep core animating briefly while backend TTS may still be speaking
+    speaking=true;setVoiceState("SPEAKING");
+    clearTimeout(window.__jarvisSpeakTimer);
+    window.__jarvisSpeakTimer=setTimeout(()=>{speaking=false;if(!listening)setVoiceState("STANDBY");}, Math.min(12000, 900+String(result.data.message).length*55));
+  } else {
+    speaking=false;if(!listening)setVoiceState("STANDBY");
+  }
+
+  await syncDashboard();
+  scrollChatToBottom(true);
+}
+
+$("#send").onclick=send;$("#input").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}};
+$("#clear").onclick=()=>{$("#messages").innerHTML="";renderedHistoryVersion="";toast("Chat cleared")};
+$("#attach").onclick=()=>$("#file").click();$("#file").onchange=e=>{let f=e.target.files[0];if(!f)return;attached=f;let p=$("#attachPreview");p.style.display="block";p.textContent="📎 "+f.name+" · "+Math.round(f.size/1024)+" KB";if(f.type.startsWith("image/")){let img=document.createElement("img");img.src=URL.createObjectURL(f);p.prepend(img)}toast("Attachment ready")};
+
+let cx=0,cy=0;const cur=$(".cursor"),ring=$(".cursorRing");addEventListener("mousemove",e=>{cx=e.clientX;cy=e.clientY;cur.style.left=cx+"px";cur.style.top=cy+"px";ring.style.left=cx+"px";ring.style.top=cy+"px"});$$("button,input,.chatitem").forEach(el=>{el.addEventListener("mouseenter",()=>ring.classList.add("hover"));el.addEventListener("mouseleave",()=>ring.classList.remove("hover"))});addEventListener("mousedown",()=>{ring.classList.add("click");setTimeout(()=>ring.classList.remove("click"),140)});if(matchMedia("(pointer:coarse)").matches){cur.style.display=ring.style.display="none"}
+
+setInterval(syncDashboard,800);
+syncDashboard();
+
+let p=0,li=0;const log=$("#bootLog");function boot(){p+=Math.random()*7+4;$("#bootProgress").style.width=Math.min(p,100)+"%";if(li<bootLines.length&&p>li*14){let d=document.createElement("div");d.innerHTML="› "+bootLines[li].replace("OK","<b>OK</b>").replace("READY","<b>READY</b>").replace("ONLINE","<b>ONLINE</b>").replace("CONNECTED","<b>CONNECTED</b>");log.append(d);log.scrollTop=999;li++}if(p<100)setTimeout(boot,110);else setTimeout(()=>$("#boot").classList.add("hide"),900)}boot();
+startMic().catch(()=>{});
+})();
+
+// --- Live Conversation controls ---
+async function liveApi(path){
+  try{
+    const r = await fetch(path, {method:'POST'});
+    return await r.json();
+  }catch(e){ console.warn(e); return {success:false, error:String(e)}; }
+}
+async function refreshLiveState(){
+  try{
+    const r = await fetch('/api/live/status');
+    const j = await r.json();
+    const el = document.getElementById('liveState');
+    const btn = document.getElementById('liveToggle');
+    if(!el) return;
+    const st = (j.state||'idle').toUpperCase();
+    const on = !!j.active;
+    el.textContent = 'STATE · ' + st + (j.muted ? ' (MUTED)' : '');
+    if(btn) btn.textContent = on ? 'LIVE ON' : 'START LIVE';
+  }catch(e){}
+}
+document.getElementById('liveToggle')?.addEventListener('click', async ()=>{
+  const st = await (await fetch('/api/live/status')).json().catch(()=>({}));
+  if(st.active){ await liveApi('/api/live/stop'); }
+  else { await liveApi('/api/live/start'); }
+  refreshLiveState();
+});
+document.getElementById('liveStop')?.addEventListener('click', async ()=>{
+  await liveApi('/api/live/stop'); refreshLiveState();
+});
+document.getElementById('liveMute')?.addEventListener('click', async ()=>{
+  await liveApi('/api/live/mute'); refreshLiveState();
+});
+setInterval(refreshLiveState, 2000);
+refreshLiveState();
+
+</script>
+
+<script>
+// CMD HIDE / SHOW — dashboard red button
+(function(){
+  function $(id){ return document.getElementById(id); }
+  var btn = $("cmdToggleBtn");
+  if(!btn) return;
+
+  function setUi(hidden){
+    btn.textContent = hidden ? "CMD SHOW" : "CMD HIDE";
+    if(hidden) btn.classList.add("is-hidden");
+    else btn.classList.remove("is-hidden");
+    btn.title = hidden ? "Click to show CMD window" : "Click to hide CMD window";
+  }
+
+  function toast(msg){
+    var el = $("toast");
+    if(!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    setTimeout(function(){ el.classList.remove("show"); }, 1600);
+  }
+
+  async function refresh(){
+    try{
+      var r = await fetch("/api/console");
+      var j = await r.json();
+      setUi(!!j.hidden);
+    }catch(e){}
+  }
+
+  btn.addEventListener("click", async function(ev){
+    ev.preventDefault();
+    ev.stopPropagation();
+    btn.disabled = true;
+    try{
+      // Explicit hide OR show — never auto. Full hide includes taskbar.
+      var wantHide = !btn.classList.contains("is-hidden");
+      var endpoint = wantHide ? "/api/console/hide" : "/api/console/show";
+      var r = await fetch(endpoint, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: "{}"
+      });
+      var j = await r.json();
+      if(j && j.success === false && j.error === "no_console_window"){
+        toast("CMD window not found — run via run.bat (python.exe)");
+      } else {
+        setUi(!!j.hidden);
+        toast(j.hidden ? "CMD fully hidden (taskbar too)" : "CMD visible");
+      }
+    }catch(e){
+      toast("CMD toggle failed");
+    }
+    btn.disabled = false;
+  });
+
+  refresh();
+  setInterval(refresh, 5000);
+})();
+</script>
+
+
+<script>
+// ASSISTANT VOICE PRESETS
+(function(){
+  function $(id){ return document.getElementById(id); }
+  var list = $("voicePresetList");
+  if(!list) return;
+
+  function toast(msg){
+    var el = $("toast");
+    if(!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    setTimeout(function(){ el.classList.remove("show"); }, 1800);
+  }
+
+  function render(presets){
+    list.innerHTML = "";
+    (presets || []).forEach(function(p){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "voice-preset-btn" + (p.selected ? " active" : "");
+      b.textContent = p.name || p.id;
+      b.title = (p.bn || "") + " / " + (p.en || "");
+      b.addEventListener("click", async function(){
+        try{
+          var r = await fetch("/api/voices/set", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({preset_id: p.id})
+          });
+          var j = await r.json();
+          if(j && j.success){
+            render(j.presets || []);
+            toast("Voice: " + (p.name || p.id));
+          } else {
+            toast((j && j.error) || "Voice change failed");
+          }
+        }catch(e){
+          toast("Voice change failed");
+        }
+      });
+      list.appendChild(b);
+    });
+  }
+
+  async function load(){
+    try{
+      var r = await fetch("/api/voices");
+      var j = await r.json();
+      if(j && j.presets) render(j.presets);
+    }catch(e){}
+  }
+  load();
+})();
+</script>
+
+<script>
+/* Phone Remote QR on dashboard */
+(function(){
+  const urlLine = document.getElementById("remoteUrlLine");
+  const img = document.getElementById("remoteQrImg");
+  const hint = document.getElementById("remoteQrHint");
+  let lastUrl = "";
+  function loadRemote(){
+    fetch("/api/remote/info").then(r=>r.json()).then(j=>{
+      if (j && j.ok){
+        lastUrl = j.url || "";
+        if (urlLine) urlLine.textContent = lastUrl;
+        if (hint) hint.textContent = "Connected · " + (j.ip||"") + ":" + (j.port||"");
+        if (img){ img.style.display="inline-block"; img.src = "/api/remote/qr.png?t=" + Date.now(); }
+      } else {
+        if (hint) hint.textContent = "Remote offline — assistant start করো";
+        if (urlLine) urlLine.textContent = "";
+      }
+    }).catch(()=>{ if(hint) hint.textContent = "Remote info unavailable"; });
+  }
+  const btnR = document.getElementById("remoteQrRefresh");
+  const btnC = document.getElementById("remoteQrCopy");
+  if (btnR) btnR.onclick = loadRemote;
+  if (btnC) btnC.onclick = () => {
+    if (!lastUrl){ loadRemote(); return; }
+    navigator.clipboard.writeText(lastUrl).then(()=>{ if(hint) hint.textContent = "URL copied"; }).catch(()=>{});
+  };
+  loadRemote();
+  setInterval(loadRemote, 15000);
+})();
+</script>
+</body>
+</html>

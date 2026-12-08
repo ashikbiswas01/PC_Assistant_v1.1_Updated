@@ -1,0 +1,23 @@
+Ashik's Project — JARVIS AI Assistant
+=====================================
+Name      : Ashik's Project
+Publisher : Ashik Biswas
+Type      : AI Assistant
+Version   : 1.1.0 (v1.1)
+
+কীভাবে চালাবেন
+--------------
+1. START_ASSISTANT.vbs (সুপারিশ) অথবা Ashiks_Project.cmd DOUBLE-CLICK
+2. প্রথমবার auto setup (Python + package) — internet ON
+3. Password: ashik01 (Enter = skip)
+4. Assistant name + Groq API key দিন
+
+exe চালালে যদি Notepad এ main.py খোলে:
+  → START_ASSISTANT.vbs ব্যবহার করুন (ঠিক সমাধান)
+
+পরের বার: START_ASSISTANT.vbs বা run.bat
+
+Folder: শুধু 1 level — যেখানে main.py আছে সেখান থেকে চালাও
+(nested folder: folder\folder\... লাগবে না)
+
+Publisher: Ashik Biswas | v1.1

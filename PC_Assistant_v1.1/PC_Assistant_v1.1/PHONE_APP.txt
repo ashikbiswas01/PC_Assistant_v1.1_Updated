@@ -1,0 +1,61 @@
+================================================
+  PC Assistant — Phone App (Mobile Remote)
+================================================
+
+এটা আলাদা Play Store APK না — phone browser এ চলে (PWA)।
+QR scan করলেই premium glass UI খোলে। Home screen এ Add করলে app এর মতো লাগে।
+
+ফিচার (glass theme)
+-------------------
+1) 🖥️ PC tab
+   - Live CPU / GPU / RAM %
+   - Lock · Sleep · Restart · Shut down
+     (Restart/Shutdown 30s delay, hold 0.8s to confirm)
+   - Trackpad speed + Scroll speed
+
+2) ▢ Pad tab
+   - Touchpad = mouse move / click
+   - Scroll, live screen preview
+
+3) ⌨️ Keys tab
+   - Arrows, Enter, Win, Esc, …
+   - Type box → PC keyboard এ লেখা পাঠায়
+
+4) 🎤 Mic tab
+   - Phone mic → PC STT → assistant command
+   - Hold to Talk বা mic button tap
+   - Text command পাঠানো যায়
+
+5) ♪ Now
+   - Paired PC name + network IP
+
+কীভাবে connect
+--------------
+1. PC তে assistant চালাও (START_ASSISTANT.vbs / run.bat)
+2. Console এ "Phone remote: ONLINE" দেখবে
+3. Dashboard (Ctrl+A) এ PHONE REMOTE · QR দেখা যাবে
+   অথবা data\remote_qr.png scan করো
+4. Phone + PC একই Wi‑Fi তে থাকতে হবে
+5. Browser mic permission → Allow
+
+অন্য PC তে চালালে
+-----------------
+- প্রতিবার LAN IP দিয়ে নতুন QR বানানো হয়
+- Dashboard এ REFRESH QR চাপলেই আপডেট URL আসে
+- পুরনো QR কাজ না করলে নতুনটা scan করো
+
+Tips
+----
+- প্রথমবার mic allow না দিলে Voice কাজ করবে না
+- PC তে internet থাকলে Google STT ভালো (bn-BD + en-US)
+- ffmpeg থাকলে webm→wav convert আরও reliable
+- Keyboard/mouse Windows SendInput ব্যবহার করে
+- Unlock / wake: phone থেকেও command পাঠাতে পারো
+
+Install as app (optional)
+-------------------------
+Chrome/Safari → menu → "Add to Home Screen"
+তাহলে icon দিয়ে খুলবে, প্রায় native app এর মতো।
+
+Publisher: Ashik Biswas | v1.1
+================================================

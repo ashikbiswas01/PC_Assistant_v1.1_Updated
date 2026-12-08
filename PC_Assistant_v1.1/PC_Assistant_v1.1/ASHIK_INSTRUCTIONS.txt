@@ -1,0 +1,37 @@
+Ashik's Project — JARVIS AI Assistant
+=====================================
+Publisher : Ashik Biswas
+Type      : AI Assistant
+Version   : 1.1.0 (v1.1)
+
+কীভাবে চালাবেন
+--------------
+সবচেয়ে নিরাপদ (Notepad সমস্যা এড়াতে):
+
+1. START_ASSISTANT.vbs তে DOUBLE-CLICK করুন
+   অথবা Ashiks_Project.cmd তে DOUBLE-CLICK করুন
+2. প্রথমবার setup চলবে (Python + packages) — internet ON রাখুন
+3. Password চাইলে: ashik01 (Enter = skip)
+4. Config এ Assistant name + GROQ_API_KEY দিন
+
+বিকল্প:
+- setup.bat (প্রথমবার) / run.bat (পরেরবার)
+- Ashiks_Project.exe — যদি Notepad এ main.py খোলে, exe বাদ দিয়ে
+  START_ASSISTANT.vbs ব্যবহার করুন
+
+পরের বার শুধু START_ASSISTANT.vbs বা run.bat চালালেই হবে।
+
+কেন exe কখনো Notepad খোলে?
+---------------------------
+কিছু PC তে .py ফাইলের default app Notepad থাকে।
+exe যদি ভুল করে main.py "Open" করে, Notepad আসে।
+START_ASSISTANT.vbs / Ashiks_Project.cmd সবসময় cmd দিয়ে
+setup.bat বা run.bat চালায় — তাই Notepad আসে না।
+
+Security warning (Unknown Publisher)
+------------------------------------
+Windows paid certificate ছাড়া Publisher নাম দেখায় না।
+ব্যক্তিগত প্রজেক্টে এটা স্বাভাবিক।
+Warning কমাতে: Right-click file → Properties → Unblock → Apply
+
+Publisher: Ashik Biswas | v1.1
